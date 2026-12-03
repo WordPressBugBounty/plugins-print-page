@@ -11,6 +11,8 @@ if( !class_exists( 'PPBPlugin' ) ){
         }
  
         function loaded_classes(){
+			// Black Friday sale page (bpl-tools DealPage). Holds the sale facts the campaign card and the plugins-page link read.
+			require_once PPB_DIR_PATH . 'includes/Deal.php';
 			require_once PPB_DIR_PATH . 'includes/BFCMCamping.php';
 			require_once PPB_DIR_PATH . 'includes/Init.php';
 			require_once PPB_DIR_PATH . 'includes/AdminMenu.php';

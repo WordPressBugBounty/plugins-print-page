@@ -3,7 +3,7 @@
  * Plugin Name: Print Page Block – Print Full Page or Specific Section
  * Plugin URI: https://bplugins.com/products/print-page/
  * Description: Print the entire page with single click
- * Version: 1.3.3
+ * Version: 1.3.4
  * Author: bPlugins
  * Author URI: https://bplugins.com
  * License: GPLv3
@@ -21,7 +21,7 @@ if ( function_exists( 'pp_fs' ) ) {
 	pp_fs()->set_basename( true, __FILE__ );
 } else {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
-    define( 'PPB_VERSION', isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ? time() : '1.3.3' );
+    define( 'PPB_VERSION', isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ? time() : '1.3.4' );
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
     define( 'PPB_DIR_URL', plugin_dir_url( __FILE__ ) );
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
@@ -63,14 +63,20 @@ if ( function_exists( 'pp_fs' ) ) {
 		if ( current_user_can( 'manage_options' ) ) {
 			$links[] = '<a href="' . esc_url( admin_url( 'edit.php?post_type=print_page&page=ppb_demo_page' ) ) . '" style="color:#FF7A00;font-weight:bold;">' . esc_html__( 'Help & Demos', 'print-page' ) . '</a>';
 
-			$expiry     = class_exists( '\PPB\Admin\PPB_PromoBanner' ) ? \PPB\Admin\PPB_PromoBanner::EXPIRATION_DATE : '2026-12-05 23:59:59';
-			$is_expired = time() > strtotime( $expiry );
-
-			$is_premium = ( function_exists( 'ppbIsPremium' ) && ppbIsPremium() ) || ( function_exists( 'pp_fs' ) && pp_fs()->can_use_premium_code() );
-
-			if ( ! $is_expired && ! $is_premium ) {
-				$bfcm_url = 'https://bplugins.com/products/print-page/pricing/?utm_source=admin&utm_medium=plugins&utm_campaign=bfcm2026';
-				$links[]  = '<a href="' . esc_url( $bfcm_url ) . '" target="_blank" rel="noopener noreferrer" style="color:#d63638;font-weight:bold;">' . esc_html__( 'Upgrade to Pro & Save 45% This Black Friday!', 'print-page' ) . '</a>';
+			// Black Friday: opens the in-admin sale page (includes/Deal.php) while the sale runs on a free site.
+			if ( class_exists( '\PPB\Admin\Deal' ) && \PPB\Admin\Deal::isActive() ) {
+				$links['bfcm-deal'] = sprintf(
+					'<a href="%s" style="%s">%s</a>',
+					esc_url( \PPB\Admin\Deal::url() ),
+					'color: #dc2626; font-weight: 700;',
+					esc_html(
+						sprintf(
+							/* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+							__( 'Get Pro Now and Save %s in this BFCM!', 'print-page' ),
+							\PPB\Admin\Deal::offText()
+						)
+					)
+				);
 			}
 		}
 
